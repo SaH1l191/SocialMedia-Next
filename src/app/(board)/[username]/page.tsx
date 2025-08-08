@@ -1,8 +1,19 @@
 import Feed from "@/components/Feed";
 import Image from "@/components/Image";
 import Link from "next/link";
+import prisma from "../../../../lib/prisma";
+import { notFound } from "next/navigation";
 
-const UserPage = () => {
+const UserPage = async ({ params }: { params: { username: string } }) => {
+
+  const user = await prisma.user.findUnique({
+    where: {
+      username: params.username
+    }
+  })
+
+  if(!user) return notFound()
+
   return (
     <div className="">
       {/* PROFILE TITLE */}
@@ -77,7 +88,7 @@ const UserPage = () => {
         </div>
       </div>
       {/* FEED */}
-      <Feed />
+      <Feed userProfileId={user.id} />
     </div>
   );
 };
